@@ -270,6 +270,23 @@
 
   .plist{display:flex; flex-direction:column; gap:10px}
 
+  /* ---------- 培训案例 ---------- */
+  .cases{margin:22px 0 0}
+  .cases-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px}
+  .casecard{display:block; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    background:#fff; color:inherit; text-decoration:none}
+  .casecard img{width:100%; height:120px; object-fit:cover; display:block; background:var(--fill)}
+  .casecard .cinfo{padding:9px 10px 11px}
+  .casecard .cname{font-size:12px; line-height:1.45; height:35px; overflow:hidden;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+  .casecard .cpeople{display:block; font-size:10px; color:var(--faint); margin-top:6px}
+  .cases-tabs{display:flex; gap:16px; overflow-x:auto; padding:14px 16px 6px; border-bottom:1px solid var(--line)}
+  .cases-tabs .ct{font-size:12px; color:var(--sub); white-space:nowrap; padding-bottom:8px; cursor:pointer; position:relative}
+  .cases-tabs .ct.on{color:var(--ink); font-weight:600}
+  .cases-tabs .ct.on::after{content:''; position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width:22px; height:2px; background:var(--red)}
+  .cases-list{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px 20px}
+
   /* ---------- 新闻动态 ---------- */
   .news{margin:10px 14px 16px; background:#fff; border:1px solid var(--line);
     border-radius:12px; padding:16px 14px 6px}
@@ -357,6 +374,9 @@
   .dbar .act.on{color:var(--red)}
   .dbar .cta{flex:1; height:40px; border:none; border-radius:20px; background:var(--red); color:#fff;
     font-size:14px; letter-spacing:1px; font-family:inherit; cursor:pointer}
+  .dbar .cta.off{background:#D8D2CB; cursor:default}
+  .dbar .ctawrap{flex:1; display:flex; flex-direction:column}
+  .dbar .endedtip{font-size:10.5px; color:var(--red); text-align:center; margin-bottom:3px}
 
   /* ---------- 我的班级 ---------- */
   .classwrap{padding:14px 16px 0}
@@ -547,6 +567,14 @@
         <div class="plist" id="plist"></div>
       </div>
 
+      <div class="cases">
+        <div class="news-head">
+          <h2>培训案例</h2>
+          <a class="news-more" id="casesMore">更多 ›</a>
+        </div>
+        <div class="cases-grid" id="casesGrid"></div>
+      </div>
+
       <div class="news">
         <div class="news-head">
           <h2>新闻动态</h2>
@@ -623,7 +651,40 @@
         <svg class="i20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>
         分享
       </div>
-      <button class="cta">我要报名</button>
+      <div class="ctawrap">
+        <span class="endedtip" id="endedTip" style="display:none">报名已截止</span>
+        <button class="cta" id="dCta">我要报名</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 视图：培训案例列表 ===================== -->
+  <section class="view" id="v-cases">
+    <div class="nav small">
+      <a class="back" href="#home">
+        <svg class="i20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8"><path d="M15 5 8 12l7 7"/></svg>
+      </a>
+      <h1>培训案例</h1>
+    </div>
+
+    <div class="body">
+      <div class="search" style="margin:12px 16px 0">
+        <svg class="i16" viewBox="0 0 24 24" fill="none" stroke="#9A9792" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <input id="caseKw" type="search" placeholder="搜索感兴趣的内容" autocomplete="off">
+        <span class="clr" id="caseKwClr">清除</span>
+      </div>
+      <div class="cases-tabs" id="casesTabs">
+        <div class="ct on" data-cat="全部">所有项目</div>
+        <div class="ct" data-cat="成人教育">成人教育</div>
+        <div class="ct" data-cat="山艺夜校">山艺夜校</div>
+        <div class="ct" data-cat="银龄学堂">银龄学堂</div>
+        <div class="ct" data-cat="美育学堂">美育学堂</div>
+        <div class="ct" data-cat="研修培训">研修培训</div>
+        <div class="ct" data-cat="艺术考级">艺术考级</div>
+        <div class="ct" data-cat="艺术研学">艺术研学</div>
+      </div>
+      <div class="cases-list" id="casesList"></div>
+      <div class="emptystate" id="casesEmpty" style="display:none">没有找到相关案例</div>
     </div>
   </section>
 
@@ -1112,6 +1173,332 @@
 
 <script>
   /* ---------- 假数据：我的班级 ---------- */
+  const CASES = [
+    {
+      "id": "cs1",
+      "name": "齐鲁非遗写生营（2026 春季）",
+      "cat": "艺术研学",
+      "people": 30,
+      "cover": "assets/lake.jpg",
+      "site": "济南C · 齐鲁非遗写生基地",
+      "deadline": "2026-05-16",
+      "hours": "10 课时 · 5 天",
+      "price": 1280,
+      "minOpen": 10,
+      "brief": [
+        "本次写生营以齐鲁地区非遗技艺与自然风物为线索，带领学员在五天内完成三处写生点的观察、速写与创作，覆盖传统纹样提取、色彩记录与画面构成。",
+        "结营时每位学员提交一组不少于三张的写生作品，由指导教师现场点评并整理成册，作为后续创作的素材库。本期共 30 名学员结业，作品在学院展厅展出一周。"
+      ],
+      "teachers": [
+        {
+          "n": "王建国",
+          "t": "副教授 · 美术基础教研组",
+          "d": "长期承担写生与创作课程，本次负责写生点选择与现场示范。",
+          "img": "assets/opera.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1 天",
+          "t": "写生点踏查与取景构图",
+          "n": "现场教学 · 2 课时"
+        },
+        {
+          "w": "第 2-3 天",
+          "t": "速写与色彩记录",
+          "n": "现场教学 + 晚间点评 · 4 课时"
+        },
+        {
+          "w": "第 4-5 天",
+          "t": "作品整理与结营展",
+          "n": "创作 + 布展 · 4 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs2",
+      "name": "山艺夜校·中国画晚间班（2026 春季）",
+      "cat": "山艺夜校",
+      "people": 28,
+      "cover": "assets/opera.jpg",
+      "site": "济南A · 历下校区 A305",
+      "deadline": "2026-04-30",
+      "hours": "32 课时 · 16 周",
+      "price": 880,
+      "minOpen": 12,
+      "brief": [
+        "晚间班面向工作日白天没有时间的学员，每周两次课，从笔墨基础讲到小幅创作，全程在教室完成练习与点评。",
+        "本期 28 名学员全部结业，其中 9 人的结业作品入选学院年度学员作品展。"
+      ],
+      "teachers": [
+        {
+          "n": "李静",
+          "t": "讲师 · 美术基础教研组",
+          "d": "承担临摹与创作课程，擅长逐张作业点评。",
+          "img": "assets/opera.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1-6 周",
+          "t": "笔墨基础与线条训练",
+          "n": "教室授课 · 12 课时"
+        },
+        {
+          "w": "第 7-12 周",
+          "t": "小幅花鸟临摹",
+          "n": "教室授课 + 作业点评 · 12 课时"
+        },
+        {
+          "w": "第 13-16 周",
+          "t": "结业创作",
+          "n": "创作 + 展评 · 8 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs3",
+      "name": "银龄学堂·合唱与声乐启蒙（2026 春季）",
+      "cat": "银龄学堂",
+      "people": 46,
+      "cover": "assets/orchestra.jpg",
+      "site": "济南B · 文化东路校区音乐厅",
+      "deadline": "2026-03-20",
+      "hours": "24 课时 · 12 周",
+      "price": 480,
+      "minOpen": 20,
+      "brief": [
+        "面向 55 岁以上学员的合唱入门课程，从呼吸、发声到两声部合唱，结课时在学院音乐厅完成一场小型汇报演出。",
+        "本期 46 名学员参加，平均年龄 62 岁，汇报演出到场家属 120 余人。"
+      ],
+      "teachers": [
+        {
+          "n": "张明",
+          "t": "副教授 · 声乐教研室",
+          "d": "负责合唱排练与声部训练。",
+          "img": "assets/orchestra.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1-4 周",
+          "t": "呼吸与发声基础",
+          "n": "教室授课 · 8 课时"
+        },
+        {
+          "w": "第 5-10 周",
+          "t": "两声部合唱排练",
+          "n": "排练 · 12 课时"
+        },
+        {
+          "w": "第 11-12 周",
+          "t": "汇报演出",
+          "n": "合排 + 演出 · 4 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs4",
+      "name": "美育学堂·短视频创作营（2026 暑期）",
+      "cat": "美育学堂",
+      "people": 20,
+      "cover": "assets/campus.jpg",
+      "site": "济南B · 文化东路校区机房",
+      "deadline": "2026-07-10",
+      "hours": "20 课时 · 5 天",
+      "price": 599,
+      "minOpen": 15,
+      "brief": [
+        "五天集中创作营，从脚本、分镜到拍摄与剪辑，每位学员独立完成一条 60 秒短片，结营当天集体放映。",
+        "本期 20 名学员产出 20 条短片，其中 4 条被学院官方账号采用。"
+      ],
+      "teachers": [
+        {
+          "n": "刘畅",
+          "t": "讲师 · 数字媒体教研组",
+          "d": "负责拍摄与剪辑实操，带班完成结营放映。",
+          "img": "assets/campus.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1 天",
+          "t": "脚本与分镜",
+          "n": "教室授课 · 4 课时"
+        },
+        {
+          "w": "第 2-3 天",
+          "t": "拍摄实操",
+          "n": "外景实拍 · 8 课时"
+        },
+        {
+          "w": "第 4-5 天",
+          "t": "剪辑与放映",
+          "n": "机房实操 + 放映 · 8 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs5",
+      "name": "艺术考级·普通话水平测试考前集训（2026 上半年）",
+      "cat": "艺术考级",
+      "people": 88,
+      "cover": "assets/campus.jpg",
+      "site": "济南B · 文化东路校区 B201",
+      "deadline": "2026-03-08",
+      "hours": "16 课时 · 8 周",
+      "price": 880,
+      "minOpen": 20,
+      "brief": [
+        "针对普通话水平测试的考前集训，覆盖声母韵母纠音、朗读短文、命题说话三个题型，配套两次全真模拟测试。",
+        "本期 88 名学员参加，模拟测试平均成绩较入班提升 8.6 分。"
+      ],
+      "teachers": [
+        {
+          "n": "孙倩",
+          "t": "讲师 · 语言艺术教研组",
+          "d": "负责纠音与命题说话训练。",
+          "img": "assets/orchestra.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1-3 周",
+          "t": "声母韵母与声调纠音",
+          "n": "小班授课 · 6 课时"
+        },
+        {
+          "w": "第 4-6 周",
+          "t": "朗读短文与命题说话",
+          "n": "分组练习 · 6 课时"
+        },
+        {
+          "w": "第 7-8 周",
+          "t": "全真模拟测试",
+          "n": "模拟 + 讲评 · 4 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs6",
+      "name": "研修培训·中小学美术教师研修班（2026）",
+      "cat": "研修培训",
+      "people": 60,
+      "cover": "assets/orchestra.jpg",
+      "site": "济南A · 历下校区报告厅",
+      "deadline": "2026-06-12",
+      "hours": "40 课时 · 2 周",
+      "price": 1980,
+      "minOpen": 15,
+      "brief": [
+        "面向中小学在职美术教师的集中研修，围绕新课标下的课堂设计与校本课程开发，包含示范课、工作坊与说课点评。",
+        "本期 60 名教师结业，产出校本课程方案 22 份，其中 6 份在市级教研活动中交流。"
+      ],
+      "teachers": [
+        {
+          "n": "王建国",
+          "t": "副教授 · 美术基础教研组",
+          "d": "本次负责示范课与说课点评。",
+          "img": "assets/opera.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1 周",
+          "t": "新课标解读与课堂设计",
+          "n": "集中授课 · 20 课时"
+        },
+        {
+          "w": "第 2 周",
+          "t": "工作坊与校本课程开发",
+          "n": "工作坊 + 说课 · 20 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs7",
+      "name": "成人教育·声乐演唱提高班（2026 春季）",
+      "cat": "成人教育",
+      "people": 32,
+      "cover": "assets/orchestra.jpg",
+      "site": "济南A · 历下校区音乐教室",
+      "deadline": "2026-04-12",
+      "hours": "32 课时 · 16 周",
+      "price": 1280,
+      "minOpen": 15,
+      "brief": [
+        "面向有基础的声乐爱好者，重点解决气息支撑、共鸣位置与曲目处理，每周一次一对一辅导加一次集体排练。",
+        "本期 32 名学员结业，结业音乐会上独唱曲目 18 首。"
+      ],
+      "teachers": [
+        {
+          "n": "张明",
+          "t": "副教授 · 声乐教研室",
+          "d": "负责一对一辅导与曲目处理。",
+          "img": "assets/orchestra.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1-6 周",
+          "t": "气息与共鸣训练",
+          "n": "个别课 + 集体课 · 12 课时"
+        },
+        {
+          "w": "第 7-12 周",
+          "t": "曲目处理",
+          "n": "个别课 · 12 课时"
+        },
+        {
+          "w": "第 13-16 周",
+          "t": "结业音乐会排演",
+          "n": "排练 + 演出 · 8 课时"
+        }
+      ]
+    },
+    {
+      "id": "cs8",
+      "name": "美育学堂·国画基础班（2026 春季）",
+      "cat": "美育学堂",
+      "people": 24,
+      "cover": "assets/lake.jpg",
+      "site": "济南C · 长清校区画室",
+      "deadline": "2026-03-28",
+      "hours": "24 课时 · 12 周",
+      "price": 1580,
+      "minOpen": 15,
+      "brief": [
+        "零基础国画入门，从用笔用水到小幅临摹，重点解决“敢下笔”和“看得懂笔墨”两件事。",
+        "本期 24 名学员结业，其中 11 人为首次接触国画。"
+      ],
+      "teachers": [
+        {
+          "n": "李静",
+          "t": "讲师 · 美术基础教研组",
+          "d": "负责临摹示范与作业讲评。",
+          "img": "assets/opera.jpg"
+        }
+      ],
+      "lessons": [
+        {
+          "w": "第 1-4 周",
+          "t": "工具、用笔与用水",
+          "n": "教室授课 · 8 课时"
+        },
+        {
+          "w": "第 5-9 周",
+          "t": "小幅临摹",
+          "n": "临摹 + 点评 · 10 课时"
+        },
+        {
+          "w": "第 10-12 周",
+          "t": "结业小品创作",
+          "n": "创作 · 6 课时"
+        }
+      ]
+    }
+  ];
+
   const CLASSES = [
     { name:'书法研修班（2026春季1班）', st:'进行中', teacher:'张明', phone:'0531-8652 0011', people:32,
       time:'每周三 19:00-21:00', room:'济南历下校区 A305', prog:8, total:16,
@@ -1475,15 +1862,18 @@
   let curProj = PROJ[0];
 
   function openDetail(pid){
-    const p = PROJ.filter(x => x.id === pid)[0] || PROJ[0];
+    const p = PROJ.concat(CASES).filter(x => x.id === pid)[0] || PROJ[0];
     curProj = p;
+    const ended = !!p.ended || (!!p.deadline && new Date(p.deadline.replace(/-/g, '/') + ' 23:59:59') < new Date());
     setImg(document.getElementById('dCover'), p.cover);
-    document.getElementById('dTitle').textContent = p.name + ' ' + p.year;
-    document.getElementById('dSite').textContent = p.room;
+    document.getElementById('dTitle').textContent = p.year ? p.name + ' ' + p.year : p.name;
+    document.getElementById('dSite').textContent = p.room || p.site;
     document.getElementById('dDeadline').textContent = p.deadline;
     document.getElementById('dHours').textContent = p.hours;
     document.getElementById('dMin').textContent = p.minOpen + ' 人';
     document.getElementById('dPrice').textContent = '¥' + p.price.toFixed(2);
+    document.getElementById('endedTip').style.display = ended ? 'block' : 'none';
+    document.getElementById('dCta').classList.toggle('off', ended);
 
     /* 招生简章 */
     document.getElementById('p1Title').textContent = p.name;
@@ -1546,7 +1936,10 @@
     else location.hash = 'enroll';
   }
 
-  document.querySelector('#v-detail .cta').addEventListener('click', openEnroll);
+  document.querySelector('#v-detail .cta').addEventListener('click', () => {
+    if(document.getElementById('dCta').classList.contains('off')) return showToast('本期已结束，可查看最新一期');
+    openEnroll();
+  });
 
   document.getElementById('eCancel').addEventListener('click', () => { location.hash = 'detail'; });
 
@@ -1598,6 +1991,57 @@
     renderOrders();
     location.hash = 'orders';
   });
+
+  /* ---------- 培训案例 ---------- */
+  const caseQ = { cat: '全部', kw: '' };
+  function caseCardHTML(c){
+    return '<a class="casecard" data-cid="' + c.id + '">'
+      + '<img src="' + c.cover + '" alt="' + c.name + '">'
+      + '<div class="cinfo"><div class="cname">' + c.name + '</div>'
+      + '<span class="cpeople">参培人数：' + c.people + '</span></div></a>';
+  }
+  function renderCasesHome(){
+    document.getElementById('casesGrid').innerHTML = CASES.slice(0, 4).map(caseCardHTML).join('');
+  }
+  function renderCaseList(){
+    const list = CASES.filter(c => (caseQ.cat === '全部' || c.cat === caseQ.cat)
+      && (!caseQ.kw || (c.name + c.cat).indexOf(caseQ.kw) > -1));
+    document.getElementById('casesList').innerHTML = list.map(caseCardHTML).join('');
+    document.getElementById('casesEmpty').style.display = list.length ? 'none' : 'block';
+  }
+  document.getElementById('casesMore').addEventListener('click', () => {
+    renderCaseList();
+    location.hash = 'cases';
+  });
+  document.getElementById('casesGrid').addEventListener('click', e => {
+    const c = e.target.closest('[data-cid]');
+    if(c){ e.preventDefault(); openDetail(c.dataset.cid); }
+  });
+  document.getElementById('casesList').addEventListener('click', e => {
+    const c = e.target.closest('[data-cid]');
+    if(c){ e.preventDefault(); openDetail(c.dataset.cid); }
+  });
+  document.querySelectorAll('#casesTabs .ct').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#casesTabs .ct').forEach(x => x.classList.toggle('on', x === t));
+      caseQ.cat = t.dataset.cat;
+      renderCaseList();
+    });
+  });
+  const caseKw = document.getElementById('caseKw');
+  const caseKwClr = document.getElementById('caseKwClr');
+  if(caseKw){
+    caseKw.addEventListener('input', () => {
+      caseQ.kw = caseKw.value.trim();
+      caseKwClr.style.display = caseQ.kw ? 'block' : 'none';
+      renderCaseList();
+    });
+  }
+  if(caseKwClr){
+    caseKwClr.addEventListener('click', () => {
+      caseKw.value = ''; caseQ.kw = ''; caseKwClr.style.display = 'none'; renderCaseList();
+    });
+  }
 
   /* ---------- 搜索 ---------- */
   const kw = document.getElementById('kw');
@@ -1883,8 +2327,7 @@
     location.hash = 'notices';
   });
 
-  document.getElementById('noticeMore').addEventListener('click', () => {
-    noticeMode = 'notice';
+  document.getElementById('noticeMore').addEventListener('click', () => {    noticeMode = 'notice';
     document.getElementById('noticeTitle').textContent = '公告';
     renderNotices();
     location.hash = 'notices';
@@ -2126,7 +2569,7 @@
   document.querySelector('.logout').addEventListener('click', () => {
     showToast('退出登录（真机为解绑微信授权并回到授权页）');
   });
-  const VIEWS = ['home','detail','class','orders','mine','notices','article','enroll','pay','classdetail','fav','persons'];
+  const VIEWS = ['home','detail','class','orders','mine','notices','article','enroll','pay','classdetail','fav','persons','cases'];
 
   function go(v){
     if(VIEWS.indexOf(v) < 0) v = 'home';
@@ -2134,7 +2577,7 @@
       document.getElementById('v-' + k).classList.toggle('on', k === v);
     });
     const tabViews = ['home','class','orders','mine'];
-    const activeV = ({detail:'home', notices:'home', article:'home', pay:'orders', classdetail:'class', fav:'mine', persons:'mine'})[v] || v;
+    const activeV = ({detail:'home', notices:'home', article:'home', cases:'home', pay:'orders', classdetail:'class', fav:'mine', persons:'mine'})[v] || v;
     document.querySelector('.tabbar').style.display = tabViews.indexOf(v) > -1 ? 'flex' : 'none';
     document.querySelectorAll('.tab').forEach(t => {
       t.classList.toggle('on', t.dataset.v === activeV);
@@ -2229,6 +2672,7 @@
   renderProjects();
   renderNotices();
   renderNews();
+  renderCasesHome();
   renderFav();
   renderPersons();
   showBanner(0);
