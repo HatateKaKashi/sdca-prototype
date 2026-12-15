@@ -294,7 +294,11 @@
 
   .fab{position:absolute; right:16px; bottom:76px; width:46px; height:46px; border-radius:50%;
     background:var(--red); display:flex; align-items:center; justify-content:center;
-    border:none; cursor:pointer}
+    border:3px solid #fff; cursor:pointer;
+    box-shadow:0 6px 16px rgba(26,24,22,.18), 0 2px 6px rgba(164,38,44,.22);
+    transition:transform .18s ease, box-shadow .18s ease}
+  .fab:active{transform:translateY(1px) scale(.97);
+    box-shadow:0 3px 8px rgba(26,24,22,.16), 0 1px 3px rgba(164,38,44,.18)}
 
   /* ---------- tabbar ---------- */
   .tabbar{height:54px; flex:none; background:#fff; border-top:1px solid var(--line);
