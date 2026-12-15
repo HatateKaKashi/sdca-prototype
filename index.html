@@ -54,10 +54,9 @@
     cursor:pointer; transition:opacity .24s ease}
   .notice em{font-size:11px; color:var(--sub); font-style:normal; flex:none}
 
-  .entries{display:flex; gap:6px; padding:16px 12px 4px; overflow-x:auto; scrollbar-width:none}
-  .entries::-webkit-scrollbar{display:none}
-  .entries.r2{padding:14px 8px 2px}
-  .entry{flex:0 0 auto; width:74px; display:flex; flex-direction:column; align-items:center; gap:7px}
+  .entries{display:flex; padding:16px 6px 0}
+  .entries.r2{padding:12px 6px 2px}
+  .entry{flex:1; display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0}
   .entry .ic{width:44px; height:44px; border-radius:50%; background:var(--red);
     display:flex; align-items:center; justify-content:center}
   .entry span{font-size:11.5px; color:var(--ink); letter-spacing:.3px; white-space:nowrap}
@@ -500,7 +499,9 @@
           <div class="ic"><svg class="i22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 4.5a7.5 7.5 0 1 0 0 15c1.4 0 1.6-1.2.9-2.2-.7-1 .2-2.4 1.6-2.4h1.6a4.5 4.5 0 0 0-4.1-10.4z"/><circle cx="8.5" cy="9" r=".9"/><circle cx="12.5" cy="7.6" r=".9"/><circle cx="7.8" cy="13.2" r=".9"/></svg></div>
           <span>美育学堂</span>
         </a>
-      
+      </div>
+
+      <div class="entries r2">
         <a class="entry" data-art="n11">
           <div class="ic"><svg class="i22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="5" width="16" height="13" rx="1.6"/><path d="M7 9h6M7 12h10M7 15h7"/></svg></div>
           <span>研修培训</span>
@@ -512,6 +513,10 @@
         <a class="entry" data-art="n13">
           <div class="ic"><svg class="i22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 7l5-2 6 2 5-2v11l-5 2-6-2-5 2z"/><path d="M9 5v13M15 7v13"/></svg></div>
           <span>艺术研学</span>
+        </a>
+        <a class="entry" id="entryAll">
+          <div class="ic"><svg class="i22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></div>
+          <span>全部项目</span>
         </a>
       </div>
 
@@ -1510,10 +1515,17 @@
     if(card){ e.preventDefault(); openDetail(card.dataset.pid); }
   });
 
-  /* ---------- 四个入口：打开公众号文章 ---------- */
+  /* ---------- 七个入口：打开公众号文章；全部项目：回到全部并滚到热招 ---------- */
   document.querySelectorAll('.entry').forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
+      if(a.id === 'entryAll'){
+        document.querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x.dataset.cat === '全部'));
+        q.cat = '全部';
+        renderProjects();
+        document.getElementById('v-home').querySelector('.body').scrollTo({ top: 320, behavior: 'smooth' });
+        return;
+      }
       openArticle(a.dataset.art);
     });
   });
