@@ -441,6 +441,11 @@
   .i20{width:20px;height:20px}
   .i22{width:22px;height:22px}
   svg{display:block}
+  /* 图片占位：加载中走灰底流光，加载失败留占位图 */
+  .imgph{background:linear-gradient(100deg,#F2F0EC 25%,#E6E2DB 45%,#F2F0EC 65%);
+    background-size:250% 100%; animation:shimmer 1.3s linear infinite}
+  @keyframes shimmer{from{background-position:120% 0}to{background-position:-140% 0}}
+  img.imgfail{object-fit:contain; background:var(--fill)}
 </style>
 </head>
 <body>
@@ -1233,6 +1238,56 @@
     if(card){ e.preventDefault(); openPay(card.dataset.oid); }
   });
 
+  /* ---------- 图片占位：加载中灰底流光，失败换占位图 ---------- */
+  const PH_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360">' +
+    '<rect width="480" height="360" fill="#F2F0EC"/>' +
+    '<circle cx="240" cy="152" r="36" fill="none" stroke="#D8D3CB" stroke-width="2"/>' +
+    '<path d="M206 176 L240 122 L274 176 Z" fill="none" stroke="#D8D3CB" stroke-width="2"/>' +
+    '<text x="240" y="226" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#A5A09A">图片还没加载出来</text>' +
+    '<text x="240" y="248" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#B8B3AC">可稍后重试或换网</text></svg>');
+
+  function imgGuard(img){
+    if(img.__g) return;
+    img.__g = 1;
+    img.classList.add('imgph');
+    img.addEventListener('load', () => { img.classList.remove('imgph'); img.classList.remove('imgfail'); });
+    img.addEventListener('error', () => {
+      img.classList.remove('imgph');
+      if(img.__f) return;
+      img.__f = 1;
+      img.classList.add('imgfail');
+      img.src = PH_SVG;
+    });
+    if(img.complete){
+      if(img.naturalWidth > 0){ img.classList.remove('imgph'); }
+      else if(!img.__f){ img.__f = 1; img.classList.add('imgfail'); img.src = PH_SVG; }
+    }
+  }
+
+  function guardTree(root){
+    if(!root) return;
+    if(root.tagName === 'IMG') imgGuard(root);
+    (root.querySelectorAll ? root.querySelectorAll('img') : []).forEach(imgGuard);
+  }
+
+  function setImg(img, src){
+    if(!img) return;
+    img.classList.add('imgph');
+    img.classList.remove('imgfail');
+    img.__f = 0;
+    img.src = src;
+  }
+
+  guardTree(document);
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      Array.prototype.forEach.call(m.addedNodes, function(n){
+        if(n.nodeType === 1) guardTree(n);
+      });
+    });
+  }).observe(document.querySelector('.app'), {childList:true, subtree:true});
+
   /* ---------- 假数据：项目 ---------- */
   const PROJ = [
     {id:'p1', name:'书法研修班', year:'2026', cat:'成人教育', site:'济南A', price:1980, deadline:'2026-12-20',
@@ -1360,7 +1415,7 @@
   function openDetail(pid){
     const p = PROJ.filter(x => x.id === pid)[0] || PROJ[0];
     curProj = p;
-    document.getElementById('dCover').src = p.cover;
+    setImg(document.getElementById('dCover'), p.cover);
     document.getElementById('dTitle').textContent = p.name + ' ' + p.year;
     document.getElementById('dSite').textContent = p.room;
     document.getElementById('dDeadline').textContent = p.deadline;
@@ -1602,7 +1657,7 @@
   function showBanner(i){
     bi = ((i % BANNERS.length) + BANNERS.length) % BANNERS.length;
     const b = BANNERS[bi];
-    document.getElementById('bImg').src = b.img;
+    setImg(document.getElementById('bImg'), b.img);
     document.getElementById('bTitle').textContent = b.title;
     document.getElementById('bSub').textContent = b.sub;
     document.querySelectorAll('#bDots i').forEach((d, k) => d.classList.toggle('on', k === bi));
